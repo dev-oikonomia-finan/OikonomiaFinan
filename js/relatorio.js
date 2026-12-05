@@ -252,7 +252,7 @@ function drawRel(){
   $("main").innerHTML=`<div class="card" id="rlw"><button class="lk noprint" id="rlbk">← Lançamentos</button> <b class="rlh1" style="display:inline">📄 Relatório do mês</b>
     <div class="row noprint" style="align-items:center"><button class="x" id="rlp">‹</button><b>${esc(mes)}</b><button class="x" id="rln">›</button></div>
     <div class="mu">${esc(D.fam)} · ${esc(mes)} · cartão ${D.md==="stm"?"pela fatura":"pela compra"} · gerado em ${D.at.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</div>
-    <div class="noprint" style="display:flex;gap:8px;margin-top:8px"><button class="sec" id="rlpdf" style="flex:1">🖨️ Gerar PDF</button><button class="sec" id="rlxl" style="flex:1">📊 Baixar Excel</button></div><p id="rlmsg" class="mu noprint"></p></div>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:8px"><button class="sec" id="rlpdf" style="flex:1">🖨️ Gerar PDF</button><button class="sec" id="rlxl" style="flex:1">📊 Baixar Excel</button></div><button class="lk noprint" id="rlcmp">📊 Comparativos: semana × semana, mês × mês, ano × ano (e consulta anual)</button><p id="rlmsg" class="mu noprint"></p></div>
   <div class="card"><b class="rlh1">Resumo do mês</b>
     <div class="row"><span>Receitas</span><span class="pos">${br(D.inc)}</span></div><div class="row"><span>Despesas</span><span class="neg">${br(D.exp)}</span></div>
     <div class="row"><b>Resultado</b><b class="${sc(D.inc+D.exp)}">${br(D.inc+D.exp)}</b></div>
@@ -263,6 +263,7 @@ function drawRel(){
   <div class="card"><b class="rlh1">Lançamentos por categoria</b>${catHtml(D.CAT.expense,"Despesas",D.exp)}${catHtml(D.CAT.income,"Receitas",D.inc)}<div class="mu">Mesmas regras do Resumo; estornos (valores positivos) aparecem em Receitas, como no Painel. Em R$ (moeda estrangeira pela taxa do lançamento).</div></div>
   ${invHtml}${trpHtml}`;
   $("rlbk").onclick=()=>go("list");
+  $("rlcmp").onclick=()=>go("cmp");
   $("rlp").onclick=()=>{S.rmon=mAdd(D.m0,-1);viewRel();};$("rln").onclick=()=>{S.rmon=mAdd(D.m0,1);viewRel();};
   $("rlpdf").onclick=()=>{document.querySelectorAll("#main details").forEach(d=>d.open=true);document.body.classList.add("relp");
     const t0=document.title;document.title="Oikonomia_"+D.m0.slice(0,7);

@@ -64,6 +64,8 @@ async function viewClo(msg){
   if(!S.cloMon)S.cloMon=cl.length?mAdd(cl[0].ref_month,1):mAdd(today().slice(0,8)+"01",-1);
   const m=S.cloMon,done=cl.find(c=>c.ref_month===m);
   const {data:calc}=await sb.rpc("closing_balance",{p_account:acc.id,p_ref:m});
+  const {data:pd}=!done&&!card?await sb.from("transactions").select("amount").eq("account_id",acc.id).eq("status","planned").lte("date",today()).lt("date",mAdd(m,1)).limit(1000):{data:[]};
+  const pn=(pd||[]).length,ps=Math.round((pd||[]).reduce((r,t)=>r+Number(t.amount),0)*100)/100;
   const wl=acc.type==="benefit"&&!done?((await sb.rpc("wallet_closing_balances",{p_account:acc.id,p_ref:m})).data||[]).filter(w=>w.is_active||Number(w.balance)!==0):[];
   const WC={};
   if(acc.type==="benefit"&&cl.length){const {data:wr}=await sb.from("wallet_closings").select("closing_id,wallet_id,reported_balance,calculated_balance").in("closing_id",cl.map(c=>c.id));(wr||[]).forEach(r=>{(WC[r.closing_id]=WC[r.closing_id]||[]).push(r);});}
@@ -77,6 +79,7 @@ async function viewClo(msg){
    <div class="row" style="align-items:center"><button class="x" id="cp">‹</button><div style="flex:1;text-align:center"><b>${mlab(m)}</b><div><input type="month" id="cmj" value="${m.slice(0,7)}" min="2000-01" max="2100-12" title="Ir direto para um mês" style="width:auto;margin:4px auto 0;padding:4px 8px;font-size:13px"></div></div><button class="x" id="cn">›</button></div>
    ${done?`<p class="pos">Fechado ✓</p><div class="row"><span>${card?"Total da fatura":"Saldo"} (app)</span><span>${fmt(done.calculated_balance,cur)}</span></div><div class="row"><span>Informado (extrato)</span><span>${fmt(done.reported_balance,cur)}</span></div><div class="mu">${dif(done.reported_balance-done.calculated_balance)}</div>${wcHtml(done)}`
    :`<div class="row"><span>${card?"Total da fatura no app":"Saldo no app, no fim do mês"}</span><b>${fmt(cv,cur)}</b></div>
+   ${pn?`<p class="neg">⚠ ${pn} lançamento(s) previsto(s) com data vencida (${fmt(ps,cur)}) ainda não marcados como realizados. O app os conta no saldo, mas este fechamento só soma os realizados. <button class="lk" id="cpd">Revisar</button></p>`:""}
    ${wl.length?wl.map(w=>`<label>${esc(w.name)} <span class="mu">(app ${fmt(w.balance,cur)})</span><input class="cw" data-w="${w.wallet_id}" data-a="${w.balance}" inputmode="decimal" placeholder="0,00"><span class="mu" id="cwd${w.wallet_id}"></span></label>`).join("")+`<label>Total no extrato (soma das carteiras)<input id="cv" readonly></label>`:`<label>${card?"Total da fatura no banco":"Saldo no extrato do banco"}<input id="cv" inputmode="decimal" placeholder="0,00"></label>`}
    <p id="ccmp" class="mu"></p><button class="pri" id="cs">Fechar ${esc(mlab(m))}</button>
    <p class="mu">Fechar congela os lançamentos até este mês${card?" (por fatura)":""}. Para corrigir depois, reabra o último fechamento.</p>`}
@@ -85,6 +88,7 @@ async function viewClo(msg){
   const say=t=>{$("cm").className="neg";$("cm").textContent=t;};
   $("bk").onclick=()=>go("acc");
   $("ca").onchange=()=>{S.cloAcc=$("ca").value;S.cloMon=null;viewClo();};
+  if($("cpd"))$("cpd").onclick=()=>{S.pendAcc=acc.id;S.pendFrom="clo";go("pend");};
   $("cp").onclick=()=>{S.cloMon=mAdd(m,-1);viewClo();};$("cn").onclick=()=>{S.cloMon=mAdd(m,1);viewClo();};
   $("cmj").onchange=()=>{const v=$("cmj").value;if(/^\d{4}-\d{2}$/.test(v)){S.cloMon=v+"-01";viewClo();}};
   if($("cv"))$("cv").oninput=()=>{const v=num($("cv").value);$("ccmp").textContent=isNaN(v)?"":"Comparação: "+dif(v-cv);};

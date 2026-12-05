@@ -338,6 +338,7 @@ async function viewList(){
   $("main").innerHTML=`<div class="card"><div class="seg"><button id="lpm" class="${mon?"on":""}">Mês</button><button id="lpa" class="${mon?"":"on"}">Tudo</button></div>
     <button class="lk" id="lbs">🔎 Buscar lançamentos: descrição, categoria, valor, data e duplicados</button>
     <button class="lk" id="lrel">📄 Relatório do mês${mon?" ("+esc(mlab(m0))+")":""}: resumo, contas, lançamentos e categorias · PDF e Excel</button>
+    <button class="lk" id="lcmp">📊 Comparativos: semana, mês e ano (consulta anual)</button>
     ${mon?`<div class="row" style="align-items:center"><button class="x" id="lpp">‹</button><div style="flex:1;text-align:center"><b>${fc?"Fatura de ":""}${mlab(m0)}</b><div><input type="month" id="lpmj" value="${m0.slice(0,7)}" min="2000-01" max="2100-12" title="Ir direto para um mês" style="width:auto;margin:4px auto 0;padding:4px 8px;font-size:13px"></div></div><button class="x" id="lpn">›</button></div>`:""}
     <label style="margin-top:0">Conta<select id="lfa"><option value="">Todas as contas</option>${S.accounts.map(a=>`<option value="${a.id}" ${a.id===S.fAcc?"selected":""}>${esc(a.name)} (${a.currency.trim()})</option>`).join("")}</select></label>
     ${wchips}
@@ -348,6 +349,7 @@ async function viewList(){
   ${data.length>=(grp&&mon?Math.max(S.lim,500):S.lim)||ivMore?'<button class="sec" id="lm">Carregar mais</button>':""}`;
   $("lbs").onclick=()=>viewBusca();
   $("lrel").onclick=()=>{S.rmon=mon?m0:today().slice(0,8)+"01";go("rel");};
+  $("lcmp").onclick=()=>go("cmp");
   if($("gti"))$("gti").onclick=()=>{S.im="";go("inv");};
   if($("itx"))$("itx").oninput=()=>{const v=num($("itx").value),t=Number($("itx").dataset.tt),e=$("itc");if(!e)return;const d=Math.round((v-t)*100)/100;e.textContent=$("itx").value.trim()===""||isNaN(v)?"":Math.abs(d)<0.005?"Comparação: confere ✓":"Comparação: diferença "+mm(d);};
   document.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>{S.im="";go("inv");});
